@@ -37,6 +37,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { supabase } from "../lib/supabaseClient";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Screen = "login" | "home" | "plantacoes" | "mercado" | "ia" | "perfil";
@@ -130,6 +131,21 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogin() {
+    setError(null);
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+
+    if (error) {
+      setError("E-mail ou senha inválidos.");
+      return;
+    }
+    onLogin();
+  }
 
   return (
     <div className="flex flex-col h-full bg-card overflow-y-auto">
@@ -195,14 +211,10 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
             </button>
           </div>
 
-          <button
-            onClick={onLogin}
-            className="w-full py-4 rounded-xl text-primary-foreground font-bold text-base transition-all active:scale-95 shadow-md"
-            style={{ background: "linear-gradient(135deg, #2E7D32, #43A047)" }}
-          >
-            Entrar
+          {error && <p className="text-sm text-red-600 font-medium -mt-1">{error}</p>}
+          <button onClick={handleLogin} disabled={loading} className="w-full py-4 rounded-xl text-primary-foreground font-bold text-base transition-all active:scale-95 shadow-md">
+            {loading ? "Entrando..." : "Entrar"}
           </button>
-
           <div className="flex items-center gap-3 my-2">
             <div className="flex-1 h-px bg-border" />
             <span className="text-xs text-muted-foreground">ou</span>
